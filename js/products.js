@@ -183,6 +183,25 @@ const LOOKBOOK = [
   { image: "assets/img/DZN6LObopb6.jpg", title: "المجموعة التوفيرية", desc: "طقم توفيري كامل بـ 11.50 ريال فقط." }
 ];
 
+// دعم وضع المعاينة من لوحة التحكم (تعديلات محلية على هذا المتصفح فقط)
+(function applyLocalPreview() {
+  try {
+    const raw = localStorage.getItem('daytoday_products_override');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data && Array.isArray(data.PRODUCTS)) {
+      PRODUCTS.length = 0;
+      Array.prototype.push.apply(PRODUCTS, data.PRODUCTS);
+    }
+    if (data && Array.isArray(data.LOOKBOOK)) {
+      LOOKBOOK.length = 0;
+      Array.prototype.push.apply(LOOKBOOK, data.LOOKBOOK);
+    }
+  } catch (e) {
+    /* تجاهل بيانات معاينة تالفة */
+  }
+})();
+
 // تحديد الفئات من المنتجات
 const CATEGORIES = ["الكل", ...Array.from(new Set(PRODUCTS.map(p => p.category)))];
 

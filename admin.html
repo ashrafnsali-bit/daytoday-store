@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم | دي تو دِي</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+<header class="admin-header">
+  <div class="admin-header-inner">
+    <a href="index.html" class="admin-logo"><img class="admin-logo-img" src="assets/img/logo.jpg" alt="شعار دي تو دِي"> دِي تو دِي <span>لوحة التحكم</span></a>
+    <div class="admin-actions">
+      <span class="draft-state" id="draftState"></span>
+      <button type="button" id="previewBtn" class="btn btn-ghost">👁️ معاينة</button>
+      <button type="button" id="downloadBtn" class="btn btn-ghost">⬇️ تنزيل products.js</button>
+      <button type="button" id="publishBtn" class="btn btn-accent">🚀 نشر إلى GitHub</button>
+    </div>
+  </div>
+</header>
+
+<main class="admin-main">
+  <aside class="admin-sidebar">
+    <div class="sidebar-head">
+      <h2>المنتجات <span class="count-badge" id="productCount">0</span></h2>
+      <button type="button" id="addProductBtn" class="btn btn-primary btn-sm">+ منتج جديد</button>
+    </div>
+    <ul id="productList" class="admin-list"></ul>
+    <div class="sidebar-foot">
+      <button type="button" id="resetBtn" class="link-btn">↩️ إعادة تعيين إلى النسخة المنشورة</button>
+    </div>
+  </aside>
+
+  <section class="admin-panel">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="product">تفاصيل المنتج</button>
+      <button type="button" class="tab" data-tab="lookbook">لمحة المعروضات</button>
+      <button type="button" class="tab" data-tab="settings">إعدادات النشر</button>
+    </div>
+
+    <div class="tab-panel" id="tab-product">
+      <p class="empty-hint" id="noSelection">اختر منتجاً من القائمة، أو أضف منتجاً جديداً.</p>
+
+      <form id="productForm" class="admin-form" hidden>
+        <div class="form-row">
+          <label class="field">
+            <span>اسم المنتج *</span>
+            <input type="text" id="fName" required placeholder="مثال: معجون سبيدي">
+          </label>
+          <label class="field">
+            <span>الفئة</span>
+            <input type="text" id="fCategory" list="categoryOptions" placeholder="مثال: الأدوات والمعدات">
+            <datalist id="categoryOptions"></datalist>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="field">
+            <span>السعر (ريال)</span>
+            <input type="number" id="fPrice" step="0.01" min="0" placeholder="11.50">
+          </label>
+          <label class="check-field">
+            <input type="checkbox" id="fUnpriced">
+            <span>السعر عند الطلب (بدون رقم)</span>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="field">
+            <span>الشارة (اختياري)</span>
+            <input type="text" id="fTag" placeholder="مثال: العيد">
+          </label>
+          <label class="field">
+            <span>الإيموجي البديل</span>
+            <input type="text" id="fEmoji" maxlength="8" placeholder="🎁">
+          </label>
+        </div>
+
+        <label class="field">
+          <span>الوصف</span>
+          <textarea id="fDesc" rows="3" placeholder="وصف قصير وجاذب للمنتج"></textarea>
+        </label>
+
+        <div class="form-row">
+          <label class="field">
+            <span>لون التدرّج الأول</span>
+            <input type="color" id="fGradA" value="#fce4ec">
+          </label>
+          <label class="field">
+            <span>لون التدرّج الثاني</span>
+            <input type="color" id="fGradB" value="#f8bbd0">
+          </label>
+        </div>
+
+        <div class="field image-field">
+          <span>الصورة الرئيسية</span>
+          <div class="image-editor">
+            <div class="image-preview" id="mainImagePreview"></div>
+            <div class="image-buttons">
+              <button type="button" class="btn btn-ghost btn-sm" data-pick="main">🖼️ اختيار من الصور</button>
+              <label class="btn btn-ghost btn-sm upload-label">📤 رفع صورة
+                <input type="file" id="mainImageUpload" accept="image/*" hidden>
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="mainImageUrl">🔗 رابط صورة</button>
+              <button type="button" class="btn btn-ghost btn-sm danger" id="mainImageClear">✕ إزالة</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field image-field">
+          <span>صور إضافية (تظهر داخل نافذة المنتج)</span>
+          <div class="gallery-editor" id="galleryEditor"></div>
+          <button type="button" class="btn btn-ghost btn-sm" data-pick="gallery">+ إضافة صورة للمعرض</button>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">💾 حفظ التغييرات</button>
+          <button type="button" class="btn btn-ghost danger" id="deleteProductBtn">🗑️ حذف المنتج</button>
+          <span class="save-state" id="saveState"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="tab-panel" id="tab-lookbook" hidden>
+      <p class="hint">الصور التي تظهر في قسم «لمحة من معروضاتنا» أسفل المتجر.</p>
+      <div id="lookbookList" class="lookbook-admin-list"></div>
+      <button type="button" class="btn btn-primary btn-sm" id="addLookbookBtn">+ إضافة صورة للمعرض</button>
+    </div>
+
+    <div class="tab-panel" id="tab-settings" hidden>
+      <div class="settings-card">
+        <h3>النشر إلى GitHub</h3>
+        <p class="hint">تُحفظ التعديلات في المتجر مباشرة بعد النشر (خلال دقيقة تقريباً).</p>
+
+        <label class="field">
+          <span>GitHub Token *</span>
+          <input type="password" id="cfgToken" placeholder="github_pat_... أو ghp_..." autocomplete="off">
+          <small class="hint">أنشئ توكن من GitHub ← Settings ← Developer settings ← Personal access tokens، بصلاحية <b>Contents: Read and write</b> على هذا المستودع فقط. يبقى محفوظاً في متصفحك فقط.</small>
+        </label>
+
+        <div class="form-row">
+          <label class="field">
+            <span>حساب GitHub</span>
+            <input type="text" id="cfgOwner" placeholder="ashrafnsali-bit">
+          </label>
+          <label class="field">
+            <span>اسم المستودع</span>
+            <input type="text" id="cfgRepo" placeholder="daytoday-store">
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="field">
+            <span>الفرع</span>
+            <input type="text" id="cfgBranch" value="main">
+          </label>
+          <label class="field">
+            <span>مسار ملف البيانات</span>
+            <input type="text" id="cfgPath" value="store/js/products.js">
+          </label>
+        </div>
+
+        <label class="field">
+          <span>رسالة الحفظ (commit message)</span>
+          <input type="text" id="cfgMessage" value="تحديث المنتجات من لوحة التحكم">
+        </label>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" id="saveCfgBtn">💾 حفظ الإعدادات</button>
+          <span class="save-state" id="cfgState"></span>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3>بدون توكن؟</h3>
+        <p class="hint">استخدم «⬇️ تنزيل products.js» ثم استبدل الملف في المستودع يدوياً:</p>
+        <pre class="code-block">store/js/products.js</pre>
+        <p class="hint">أو استخدم «👁️ معاينة» لتجربة التعديلات على متصفحك قبل النشر.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- نافذة اختيار الصور -->
+<dialog id="pickerDialog" class="admin-dialog">
+  <div class="dialog-head">
+    <h3>اختيار صورة</h3>
+    <button type="button" class="dialog-close" data-close="pickerDialog">×</button>
+  </div>
+  <div class="image-grid" id="imageGrid"></div>
+  <div class="dialog-foot">
+    <label class="btn btn-ghost btn-sm upload-label">📤 رفع صورة جديدة
+      <input type="file" id="pickerUpload" accept="image/*" hidden>
+    </label>
+    <span class="hint">اختر صورة من صور المتجر أو ارفع صورة جديدة (تُصغّر تلقائياً).</span>
+  </div>
+</dialog>
+
+<!-- نافذة النشر -->
+<dialog id="publishDialog" class="admin-dialog">
+  <div class="dialog-head">
+    <h3>النشر إلى GitHub</h3>
+    <button type="button" class="dialog-close" data-close="publishDialog">×</button>
+  </div>
+  <ol class="publish-log" id="publishLog"></ol>
+  <div class="dialog-foot">
+    <a class="btn btn-primary btn-sm" id="publishResultLink" hidden target="_blank" rel="noopener">فتح المستودع</a>
+    <button type="button" class="btn btn-ghost btn-sm" data-close="publishDialog">إغلاق</button>
+  </div>
+</dialog>
+
+<script src="js/products.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
