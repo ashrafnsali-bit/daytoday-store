@@ -450,10 +450,32 @@
       .join('');
   }
 
+  // ---------- شارة وضع المعاينة ----------
+  function renderPreviewBadge() {
+    let active = false;
+    try {
+      active = !!localStorage.getItem('daytoday_products_override');
+    } catch (e) {
+      return;
+    }
+    if (!active) return;
+    const bar = document.createElement('div');
+    bar.className = 'preview-bar';
+    bar.innerHTML =
+      '<span>وضع المعاينة: التعديلات محلية على هذا المتصفح فقط</span>' +
+      '<button type="button" id="exitPreview">إنهاء المعاينة</button>';
+    document.body.appendChild(bar);
+    document.getElementById('exitPreview').addEventListener('click', function () {
+      localStorage.removeItem('daytoday_products_override');
+      location.reload();
+    });
+  }
+
   // ---------- التهيئة ----------
   renderChips();
   renderProducts();
   renderCart();
   updateCartBadge();
   renderLookbook();
+  renderPreviewBadge();
 })();
